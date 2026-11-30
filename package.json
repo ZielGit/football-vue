@@ -16,6 +16,8 @@
     "format": "prettier --write --experimental-cli src/"
   },
   "dependencies": {
+    "@casl/ability": "^7.1.3",
+    "@casl/vue": "^3.1.0",
     "@mdi/font": "^7.4.47",
     "axios": "^1.21.1",
     "pinia": "^4.0.3",
