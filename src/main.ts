@@ -1,20 +1,22 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
+import { abilitiesPlugin } from '@casl/vue'
 
 import App from './App.vue'
 import router from './router'
 import vuetify from './plugins/vuetify'
 
-import { vCan } from './directives/can'
 import { setUnauthorizedHandler } from './api/http'
 import { useAuthStore } from './stores/auth'
 import { useNotificationsStore } from './stores/notifications'
+import { ability } from './app/ability.ts'
 
 const app = createApp(App)
 const pinia = createPinia()
 
 app.use(pinia).use(router).use(vuetify)
-app.directive('can', vCan)
+// CASL: habilita $can(...) en plantillas y useAbility() en componentes.
+app.use(abilitiesPlugin, ability, { useGlobalProperties: true })
 
 // Sesión vencida (401 en cualquier llamada): limpiar, avisar con claridad y volver al login.
 setUnauthorizedHandler(() => {

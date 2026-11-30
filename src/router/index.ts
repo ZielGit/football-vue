@@ -1,10 +1,12 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { ability } from '@/app/ability'
 
 declare module 'vue-router' {
   interface RouteMeta {
     public?: boolean
-    permission?: string | string[]
+    /** Habilidad CASL requerida: [acción, sujeto]. */
+    can?: [action: string, subject: string]
     nav?: { title: string; icon: string; group: 'football' | 'admin' }
   }
 }
@@ -26,7 +28,7 @@ export const routes: RouteRecordRaw[] = [
         name: 'competitions',
         component: () => import('@/views/CompetitionsView.vue'),
         meta: {
-          permission: 'competitions.view',
+          can: ['view', 'competitions'],
           nav: { title: 'Competiciones', icon: 'mdi-trophy', group: 'football' },
         },
       },
@@ -34,14 +36,14 @@ export const routes: RouteRecordRaw[] = [
         path: 'competitions/:id(\\d+)',
         name: 'competition',
         component: () => import('@/views/CompetitionDetailView.vue'),
-        meta: { permission: 'competitions.view' },
+        meta: { can: ['view', 'competitions'] },
       },
       {
         path: 'teams',
         name: 'teams',
         component: () => import('@/views/TeamsView.vue'),
         meta: {
-          permission: 'teams.view',
+          can: ['view', 'teams'],
           nav: { title: 'Equipos', icon: 'mdi-shield-half-full', group: 'football' },
         },
       },
@@ -49,14 +51,14 @@ export const routes: RouteRecordRaw[] = [
         path: 'teams/:id(\\d+)',
         name: 'team',
         component: () => import('@/views/TeamDetailView.vue'),
-        meta: { permission: 'teams.view' },
+        meta: { can: ['view', 'teams'] },
       },
       {
         path: 'players',
         name: 'players',
         component: () => import('@/views/PlayersView.vue'),
         meta: {
-          permission: 'players.view',
+          can: ['view', 'players'],
           nav: { title: 'Jugadores', icon: 'mdi-account-group', group: 'football' },
         },
       },
@@ -65,7 +67,7 @@ export const routes: RouteRecordRaw[] = [
         name: 'users',
         component: () => import('@/views/UsersView.vue'),
         meta: {
-          permission: 'users.manage',
+          can: ['manage', 'users'],
           nav: { title: 'Usuarios', icon: 'mdi-account-cog', group: 'admin' },
         },
       },
@@ -74,7 +76,7 @@ export const routes: RouteRecordRaw[] = [
         name: 'roles',
         component: () => import('@/views/RolesView.vue'),
         meta: {
-          permission: 'roles.manage',
+          can: ['manage', 'roles'],
           nav: { title: 'Roles y permisos', icon: 'mdi-shield-key', group: 'admin' },
         },
       },
@@ -108,11 +110,8 @@ router.beforeEach(async (to) => {
     return { name: 'login', query: { redirect: to.fullPath } }
   }
 
-  const required = to.meta.permission
-  if (required) {
-    const allowed = Array.isArray(required) ? auth.canAny(required) : auth.can(required)
-    if (!allowed) return { name: 'forbidden' }
-  }
+  const required = to.meta.can
+  if (required && !ability.can(required[0], required[1])) return { name: 'forbidden' }
 
   return true
 })

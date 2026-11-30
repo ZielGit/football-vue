@@ -1,3 +1,8 @@
+export interface AbilityRule {
+  action: string
+  subject: string
+}
+
 export interface Me {
   id: number
   name: string
@@ -5,7 +10,7 @@ export interface Me {
   is_active: boolean
   roles: string[]
   permissions: string[]
-  abilities: { action: string; subject: string }[]
+  abilities: AbilityRule[]
 }
 
 export interface LoginResponse {

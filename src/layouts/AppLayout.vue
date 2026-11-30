@@ -2,10 +2,13 @@
 import { computed, ref } from 'vue'
 import { useDisplay } from 'vuetify'
 import { useRouter } from 'vue-router'
+import { useAbility } from '@casl/vue'
+import type { AppAbility } from '@/app/ability'
 import { routes } from '@/router'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
+const ability = useAbility<AppAbility>()
 const router = useRouter()
 const { lgAndUp } = useDisplay()
 const drawer = ref(lgAndUp.value)
@@ -22,9 +25,9 @@ const items = computed<NavItem[]>(() => {
   const list: NavItem[] = []
   for (const child of routes.find((r) => r.path === '/')?.children ?? []) {
     const nav = child.meta?.nav
-    const permission = child.meta?.permission
+    const required = child.meta?.can
     if (!nav || typeof child.name !== 'string') continue
-    const allowed = !permission || (Array.isArray(permission) ? auth.canAny(permission) : auth.can(permission))
+    const allowed = !required || ability.can(required[0], required[1])
     if (allowed) list.push({ name: child.name, ...nav })
   }
   return list
@@ -44,26 +47,12 @@ async function logout(): Promise<void> {
     <v-list-item class="py-4" title="Football" subtitle="Plataforma interna" prepend-icon="mdi-soccer" />
     <v-divider />
     <v-list nav density="comfortable">
-      <v-list-item
-        v-for="item in football"
-        :key="item.name"
-        :to="{ name: item.name }"
-        :prepend-icon="item.icon"
-        :title="item.title"
-        rounded="lg"
-        @click="drawer = lgAndUp"
-      />
+      <v-list-item v-for="item in football" :key="item.name" :to="{ name: item.name }" :prepend-icon="item.icon"
+        :title="item.title" rounded="lg" @click="drawer = lgAndUp" />
       <template v-if="admin.length">
         <v-list-subheader class="mt-2">ADMINISTRACIÓN</v-list-subheader>
-        <v-list-item
-          v-for="item in admin"
-          :key="item.name"
-          :to="{ name: item.name }"
-          :prepend-icon="item.icon"
-          :title="item.title"
-          rounded="lg"
-          @click="drawer = lgAndUp"
-        />
+        <v-list-item v-for="item in admin" :key="item.name" :to="{ name: item.name }" :prepend-icon="item.icon"
+          :title="item.title" rounded="lg" @click="drawer = lgAndUp" />
       </template>
     </v-list>
   </v-navigation-drawer>
@@ -82,7 +71,8 @@ async function logout(): Promise<void> {
           <div class="font-weight-bold">{{ auth.user?.name }}</div>
           <div class="text-caption text-medium-emphasis">{{ auth.user?.email }}</div>
           <div class="mt-2">
-            <v-chip v-for="role in auth.user?.roles" :key="role" size="small" class="mr-1" color="primary" variant="tonal">
+            <v-chip v-for="role in auth.user?.roles" :key="role" size="small" class="mr-1" color="primary"
+              variant="tonal">
               {{ role }}
             </v-chip>
           </div>
